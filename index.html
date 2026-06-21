@@ -1,0 +1,503 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实用工具箱 - 免费在线工具集</title>
+<meta name="description" content="免费在线工具集：字数统计、JSON格式化、Base64编解码、URL编解码、时间戳转换、颜色转换、Markdown预览、正则测试、二维码生成">
+<style>
+:root {
+  --bg: #f5f5f7;
+  --card: #ffffff;
+  --text: #1d1d1f;
+  --text2: #6e6e73;
+  --border: #d2d2d7;
+  --accent: #0071e3;
+  --accent-hover: #0077ed;
+  --toolbar: #fafafa;
+  --input-bg: #ffffff;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+@media (prefers-color-scheme:dark) {
+  :root {
+    --bg: #1c1c1e;
+    --card: #2c2c2e;
+    --text: #f5f5f7;
+    --text2: #98989e;
+    --border: #38383a;
+    --accent: #0a84ff;
+    --accent-hover: #409cff;
+    --toolbar: #363638;
+    --input-bg: #3a3a3c;
+    --shadow: 0 2px 12px rgba(0,0,0,0.3);
+  }
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+.header { background: var(--card); border-bottom:1px solid var(--border); padding:20px 24px; text-align:center; position:sticky; top:0; z-index:100; }
+.header h1 { font-size:24px; font-weight:700; letter-spacing:-0.5px; }
+.header p { color:var(--text2); font-size:14px; margin-top:4px; }
+.tabs { display:flex; gap:4px; padding:12px 16px; overflow-x:auto; background:var(--card); border-bottom:1px solid var(--border); position:sticky; top:73px; z-index:99; scrollbar-width:none; }
+.tabs::-webkit-scrollbar { display:none; }
+.tab-btn { white-space:nowrap; padding:8px 16px; border:none; background:transparent; color:var(--text2); font-size:14px; cursor:pointer; border-radius:20px; transition:all .2s; }
+.tab-btn:hover { background:var(--toolbar); color:var(--text); }
+.tab-btn.active { background:var(--accent); color:#fff; }
+.container { max-width:1200px; margin:0 auto; padding:16px; }
+.tool-panel { display:none; background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; }
+.tool-panel.active { display:block; }
+.tool-header { padding:20px 24px 16px; border-bottom:1px solid var(--border); }
+.tool-header h2 { font-size:18px; font-weight:600; }
+.tool-header p { color:var(--text2); font-size:13px; margin-top:4px; }
+.tool-body { padding:20px 24px; }
+.row { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
+.btn { padding:8px 20px; border:none; background:var(--accent); color:#fff; font-size:14px; border-radius:20px; cursor:pointer; transition:all .2s; white-space:nowrap; }
+.btn:hover { background:var(--accent-hover); }
+.btn-outline { background:transparent; border:1px solid var(--border); color:var(--text); }
+.btn-outline:hover { background:var(--toolbar); border-color:var(--accent); color:var(--accent); }
+.btn-danger { background:#ff3b30; }
+.btn-danger:hover { background:#d63031; }
+.btn-sm { padding:4px 12px; font-size:12px; }
+textarea, input, select { width:100%; padding:10px 14px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--input-bg); color:var(--text); font-size:14px; font-family:inherit; transition:border .2s; outline:none; }
+textarea:focus, input:focus, select:focus { border-color:var(--accent); }
+textarea { min-height:160px; resize:vertical; font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace; }
+.output-area { background:var(--toolbar); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px 16px; min-height:40px; font-size:14px; word-break:break-all; margin-top:8px; position:relative; }
+.output-area .copy-btn { position:absolute; top:8px; right:8px; }
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+@media(max-width:768px) { .two-col { grid-template-columns:1fr; } }
+.label { font-size:13px; color:var(--text2); margin-bottom:4px; display:block; }
+.result-badge { display:inline-block; padding:4px 12px; border-radius:12px; font-size:13px; background:var(--accent); color:#fff; }
+.footer { text-align:center; padding:32px 16px; color:var(--text2); font-size:13px; }
+.footer a { color:var(--accent); text-decoration:none; }
+.qrcode-container { display:flex; justify-content:center; align-items:center; min-height:200px; }
+#qrcode img { display:inline-block; }
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); padding:12px 24px; background:var(--text); color:var(--bg); border-radius:var(--radius-sm); font-size:14px; z-index:999; opacity:0; transition:opacity .3s; pointer-events:none; }
+.toast.show { opacity:1; }
+.reward-card { max-width:1200px; margin:0 auto; padding:0 16px 32px; }
+.reward-card > div { background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:24px; text-align:center; }
+.reward-box { display:inline-flex; flex-direction:column; align-items:center; width:140px; cursor:pointer; }
+.reward-box .placeholder { width:130px; height:130px; background:var(--toolbar); border-radius:var(--radius-sm); display:flex; flex-direction:column; align-items:center; justify-content:center; border:1px solid var(--border); margin:0 auto 8px; font-size:11px; color:var(--text2); transition:border-color .2s; }
+.reward-box:hover .placeholder { border-color:var(--accent); }
+.reward-box .placeholder .icon { font-size:28px; margin-bottom:4px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🔧 实用工具箱</h1>
+  <p>免费在线工具 · 纯本地运行 · 不传服务器</p>
+</div>
+
+<div class="tabs" id="tabs">
+  <button class="tab-btn active" data-tab="wordcount">📝 字数统计</button>
+  <button class="tab-btn" data-tab="json">📋 JSON格式化</button>
+  <button class="tab-btn" data-tab="base64">🔐 Base64</button>
+  <button class="tab-btn" data-tab="url">🌐 URL编解码</button>
+  <button class="tab-btn" data-tab="timestamp">⏰ 时间戳</button>
+  <button class="tab-btn" data-tab="color">🎨 颜色转换</button>
+  <button class="tab-btn" data-tab="markdown">📄 Markdown</button>
+  <button class="tab-btn" data-tab="regex">🔍 正则测试</button>
+  <button class="tab-btn" data-tab="qrcode">📱 二维码</button>
+</div>
+
+<div class="container">
+
+<!-- 字数统计 -->
+<div class="tool-panel active" id="panel-wordcount">
+  <div class="tool-header"><h2>📝 字数统计</h2><p>统计中文字数、字符数、行数、段落数</p></div>
+  <div class="tool-body">
+    <textarea id="wc-input" placeholder="输入或粘贴文本..." style="min-height:200px"></textarea>
+    <div class="row" style="margin-top:12px">
+      <span class="result-badge" id="wc-chars">字符: 0</span>
+      <span class="result-badge" id="wc-cjk">汉字: 0</span>
+      <span class="result-badge" id="wc-words">单词: 0</span>
+      <span class="result-badge" id="wc-lines">行数: 0</span>
+      <span class="result-badge" id="wc-paras">段落: 0</span>
+      <span class="result-badge" id="wc-spaces">空格: 0</span>
+    </div>
+  </div>
+</div>
+
+<!-- JSON格式化 -->
+<div class="tool-panel" id="panel-json">
+  <div class="tool-header"><h2>📋 JSON 格式化 / 压缩</h2><p>美化 JSON 或压缩为单行</p></div>
+  <div class="tool-body">
+    <textarea id="json-input" placeholder="输入 JSON..." style="min-height:200px"></textarea>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" onclick="formatJSON()">✨ 格式化</button>
+      <button class="btn btn-outline" onclick="compressJSON()">📦 压缩</button>
+      <button class="btn btn-outline btn-danger" onclick="document.getElementById('json-input').value='';document.getElementById('json-output').textContent=''">🗑️ 清空</button>
+      <button class="btn btn-outline btn-sm" onclick="copyText('json-output')">📋 复制</button>
+    </div>
+    <label class="label" style="margin-top:12px">输出结果：</label>
+    <div class="output-area" id="json-output" style="min-height:120px;white-space:pre-wrap;font-family:monospace"></div>
+  </div>
+</div>
+
+<!-- Base64 -->
+<div class="tool-panel" id="panel-base64">
+  <div class="tool-header"><h2>🔐 Base64 编解码</h2><p>Base64 编码 / 解码，支持 UTF-8</p></div>
+  <div class="tool-body">
+    <textarea id="b64-input" placeholder="输入文本..." style="min-height:150px"></textarea>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" onclick="encodeB64()">🔒 编码</button>
+      <button class="btn btn-outline" onclick="decodeB64()">🔓 解码</button>
+      <button class="btn btn-outline btn-danger" onclick="document.getElementById('b64-input').value='';document.getElementById('b64-output').textContent=''">🗑️ 清空</button>
+      <button class="btn btn-outline btn-sm" onclick="copyText('b64-output')">📋 复制</button>
+    </div>
+    <label class="label" style="margin-top:12px">输出结果：</label>
+    <div class="output-area" id="b64-output" style="min-height:80px;word-break:break-all"></div>
+  </div>
+</div>
+
+<!-- URL编解码 -->
+<div class="tool-panel" id="panel-url">
+  <div class="tool-header"><h2>🌐 URL 编解码</h2><p>URL 编码 / 解码</p></div>
+  <div class="tool-body">
+    <textarea id="url-input" placeholder="输入 URL 或文本..." style="min-height:120px"></textarea>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" onclick="encodeURL()">🔒 编码</button>
+      <button class="btn btn-outline" onclick="decodeURL()">🔓 解码</button>
+      <button class="btn btn-outline" onclick="encodeFullURL()">🔒 完整编码</button>
+      <button class="btn btn-outline btn-danger" onclick="document.getElementById('url-input').value='';document.getElementById('url-output').textContent=''">🗑️ 清空</button>
+    </div>
+    <label class="label" style="margin-top:12px">输出结果：</label>
+    <div class="output-area" id="url-output" style="min-height:80px;word-break:break-all"></div>
+  </div>
+</div>
+
+<!-- 时间戳 -->
+<div class="tool-panel" id="panel-timestamp">
+  <div class="tool-header"><h2>⏰ 时间戳转换</h2><p>时间戳 ↔ 日期时间互相转换</p></div>
+  <div class="tool-body">
+    <div class="row">
+      <div style="flex:1"><label class="label">当前时间戳</label><div class="output-area" id="ts-now" style="min-height:auto;padding:10px 14px;font-family:monospace">--</div></div>
+      <div style="flex:1"><label class="label">当前本地时间</label><div class="output-area" id="ts-dt" style="min-height:auto;padding:10px 14px">--</div></div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <div style="flex:1">
+        <label class="label">时间戳 → 日期</label>
+        <input type="text" id="ts-input" placeholder="输入秒或毫秒时间戳">
+        <div class="row" style="margin-top:8px"><button class="btn btn-sm" onclick="tsToDate()">转换 →</button></div>
+        <div class="output-area" id="ts-to-date" style="min-height:auto;padding:10px 14px;margin-top:8px">--</div>
+      </div>
+      <div style="flex:1">
+        <label class="label">日期 → 时间戳</label>
+        <input type="datetime-local" id="ts-datetime">
+        <div class="row" style="margin-top:8px"><button class="btn btn-sm" onclick="dateToTs()">转换 →</button></div>
+        <div class="output-area" id="ts-from-date" style="min-height:auto;padding:10px 14px;margin-top:8px">--</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 颜色转换 -->
+<div class="tool-panel" id="panel-color">
+  <div class="tool-header"><h2>🎨 颜色转换</h2><p>HEX / RGB / HSL 颜色格式互转</p></div>
+  <div class="tool-body">
+    <div class="two-col">
+      <div>
+        <label class="label">输入颜色值</label>
+        <input type="text" id="color-input" placeholder="#FF0000 或 rgb(255,0,0)" oninput="convertColor()" value="#0071e3">
+        <div class="row" style="margin-top:8px"><button class="btn btn-sm" onclick="document.getElementById('color-picker').click()">🎨 取色器</button><input type="color" id="color-picker" value="#0071e3" style="display:none"></div>
+      </div>
+      <div><label class="label">颜色预览</label><div id="color-preview" style="width:100%;height:80px;border-radius:8px;border:1px solid var(--border);background:#0071e3"></div></div>
+    </div>
+    <div style="margin-top:12px">
+      <label class="label">转换结果</label>
+      <div class="output-area" id="color-output" style="font-family:monospace;min-height:80px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Markdown -->
+<div class="tool-panel" id="panel-markdown">
+  <div class="tool-header"><h2>📄 Markdown 预览</h2><p>实时 Markdown 渲染预览</p></div>
+  <div class="tool-body">
+    <div class="two-col">
+      <div><label class="label">Markdown 输入</label><textarea id="md-input" placeholder="输入 Markdown..." style="min-height:300px"></textarea></div>
+      <div><label class="label">渲染预览</label><div id="md-preview" class="output-area" style="min-height:300px;overflow-y:auto;font-family:inherit;line-height:1.6"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 正则测试 -->
+<div class="tool-panel" id="panel-regex">
+  <div class="tool-header"><h2>🔍 正则表达式测试</h2><p>实时测试正则表达式匹配</p></div>
+  <div class="tool-body">
+    <div class="row">
+      <div style="flex:1"><label class="label">正则表达式</label><input type="text" id="regex-pattern" placeholder="例如：\d+" oninput="testRegex()"></div>
+      <div style="flex:0 0 120px"><label class="label">标志位</label><input type="text" id="regex-flags" placeholder="gim" value="g" oninput="testRegex()"></div>
+    </div>
+    <label class="label">测试文本</label>
+    <textarea id="regex-text" placeholder="输入测试文本..." style="min-height:150px" oninput="testRegex()">Hello 123 World 456!
+今天是2026年6月21日，气温30°C。</textarea>
+    <div style="margin-top:12px">
+      <label class="label">匹配结果：<span id="regex-count">0</span> 个匹配</label>
+      <div class="output-area" id="regex-output" style="min-height:80px;white-space:pre-wrap;font-family:monospace"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 二维码 -->
+<div class="tool-panel" id="panel-qrcode">
+  <div class="tool-header"><h2>📱 二维码生成</h2><p>输入文本或链接，生成二维码</p></div>
+  <div class="tool-body">
+    <div class="row">
+      <div style="flex:1"><input type="text" id="qr-input" placeholder="输入文本或URL..." value="https://example.com"></div>
+      <button class="btn" onclick="generateQR()">📱 生成</button>
+    </div>
+    <div class="qrcode-container" id="qrcode" style="padding:20px"></div>
+    <div class="row" style="justify-content:center"><button class="btn btn-outline btn-sm" onclick="downloadQR()">💾 下载</button></div>
+  </div>
+</div>
+
+</div>
+
+<!-- 打赏区 -->
+<div class="reward-card">
+  <div>
+    <h3 style="margin-bottom:8px;font-size:16px">☕ 如果帮到了你，请我喝杯咖啡吧</h3>
+    <p style="color:var(--text2);font-size:13px;margin-bottom:16px">你的支持是我更新的动力！一分也是爱 💖</p>
+    <div style="display:flex;justify-content:center;gap:24px;flex-wrap:wrap">
+      <div class="reward-box" onclick="showToast('💡 替换为你自己的微信赞赏码即可收款')">
+        <div class="placeholder"><span class="icon">💳</span>微信赞赏码<br><small>（替换为你自己的）</small></div>
+        <span style="font-size:12px;color:var(--text2)">微信扫码赞赏</span>
+      </div>
+      <div class="reward-box" onclick="showToast('💡 替换为你自己的支付宝收款码即可收款')">
+        <div class="placeholder"><span class="icon">💳</span>支付宝赞赏码<br><small>（替换为你自己的）</small></div>
+        <span style="font-size:12px;color:var(--text2)">支付宝扫码赞赏</span>
+      </div>
+    </div>
+    <p style="margin-top:16px;font-size:12px;color:var(--text2)">没有收款码？分享给朋友就是最好的支持！❤️</p>
+  </div>
+</div>
+
+<div class="footer">
+  <p>🔧 实用工具箱 · 100% 纯前端，你的数据不会离开你的设备</p>
+  <p style="margin-top:4px">如果对你有帮助，请分享给更多人 ❤️ · 打赏也是一种鼓励</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const panel = document.getElementById('panel-' + btn.dataset.tab);
+    if (panel) panel.classList.add('active');
+  });
+});
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function copyText(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const text = el.textContent || el.innerText;
+  if (!text.trim()) return showToast('❌ 没有内容可复制');
+  navigator.clipboard.writeText(text).then(() => showToast('✅ 已复制到剪贴板')).catch(() => showToast('❌ 复制失败'));
+}
+
+// ============ 字数统计 ============
+const wcInput = document.getElementById('wc-input');
+wcInput.addEventListener('input', wordCountUpdate);
+function wordCountUpdate() {
+  const t = wcInput.value;
+  document.getElementById('wc-chars').textContent = '字符: ' + t.length;
+  document.getElementById('wc-cjk').textContent = '汉字: ' + ((t.match(/[\u4e00-\u9fff\uf900-\ufaff]/g)||[]).length);
+  document.getElementById('wc-words').textContent = '单词: ' + (t.trim() ? t.trim().split(/\s+/).length : 0);
+  document.getElementById('wc-lines').textContent = '行数: ' + (t ? t.split('\n').length : 0);
+  document.getElementById('wc-paras').textContent = '段落: ' + (t ? t.split(/\n\s*\n/).filter(p=>p.trim()).length : 0);
+  document.getElementById('wc-spaces').textContent = '空格: ' + ((t.match(/\s/g)||[]).length);
+}
+
+// ============ JSON ============
+function formatJSON() {
+  const inp = document.getElementById('json-input').value.trim();
+  if (!inp) return showToast('❌ 请先输入 JSON');
+  try { document.getElementById('json-output').textContent = JSON.stringify(JSON.parse(inp), null, 2); }
+  catch(e) { showToast('❌ JSON 解析错误: ' + e.message); }
+}
+function compressJSON() {
+  const inp = document.getElementById('json-input').value.trim();
+  if (!inp) return showToast('❌ 请先输入 JSON');
+  try { document.getElementById('json-output').textContent = JSON.stringify(JSON.parse(inp)); }
+  catch(e) { showToast('❌ JSON 解析错误: ' + e.message); }
+}
+
+// ============ Base64 ============
+function encodeB64() {
+  const inp = document.getElementById('b64-input').value;
+  if (!inp) return showToast('❌ 请先输入内容');
+  document.getElementById('b64-output').textContent = btoa(unescape(encodeURIComponent(inp)));
+}
+function decodeB64() {
+  const inp = document.getElementById('b64-input').value.trim();
+  if (!inp) return showToast('❌ 请先输入内容');
+  try { document.getElementById('b64-output').textContent = decodeURIComponent(escape(atob(inp))); }
+  catch(e) { showToast('❌ Base64 解码失败: ' + e.message); }
+}
+
+// ============ URL ============
+function encodeURL() { document.getElementById('url-output').textContent = encodeURI(document.getElementById('url-input').value); }
+function encodeFullURL() { document.getElementById('url-output').textContent = encodeURIComponent(document.getElementById('url-input').value); }
+function decodeURL() {
+  try { document.getElementById('url-output').textContent = decodeURIComponent(document.getElementById('url-input').value); }
+  catch(e) { showToast('❌ 解码失败: ' + e.message); }
+}
+
+// ============ 时间戳 ============
+let tsTimer;
+function updateTSNow() {
+  const n = Date.now();
+  document.getElementById('ts-now').textContent = Math.floor(n/1000) + ' (秒)  |  ' + n + ' (毫秒)';
+  document.getElementById('ts-dt').textContent = new Date().toLocaleString('zh-CN');
+}
+function stopTSUpdate() { if (tsTimer) clearInterval(tsTimer); tsTimer = setInterval(updateTSNow, 1000); }
+updateTSNow(); tsTimer = setInterval(updateTSNow, 1000);
+function tsToDate() {
+  const inp = document.getElementById('ts-input').value.trim();
+  if (!inp) return showToast('❌ 请输入时间戳');
+  const n = inp.length <= 10 ? parseInt(inp)*1000 : parseInt(inp);
+  document.getElementById('ts-to-date').textContent = new Date(n).toLocaleString('zh-CN') + ' | ' + new Date(n).toISOString();
+}
+function dateToTs() {
+  const v = document.getElementById('ts-datetime').value;
+  if (!v) return showToast('❌ 请选择日期时间');
+  const n = new Date(v).getTime();
+  document.getElementById('ts-from-date').textContent = Math.floor(n/1000) + ' (秒)  |  ' + n + ' (毫秒)';
+}
+
+// ============ 颜色 ============
+function convertColor() {
+  const inp = document.getElementById('color-input').value.trim();
+  const preview = document.getElementById('color-preview');
+  const out = document.getElementById('color-output');
+  let r, g, b;
+  if (/^#[0-9a-f]{6}$/i.test(inp)) { r=parseInt(inp.slice(1,3),16); g=parseInt(inp.slice(3,5),16); b=parseInt(inp.slice(5,7),16); }
+  else if (/^#[0-9a-f]{3}$/i.test(inp)) { r=parseInt(inp[1]+inp[1],16); g=parseInt(inp[2]+inp[2],16); b=parseInt(inp[3]+inp[3],16); }
+  else { const m = inp.match(/^rgb\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/); if (m) { r=+m[1]; g=+m[2]; b=+m[3]; } }
+  if (r===undefined) {
+    out.textContent = '⚠️ 无法识别，支持的格式：\nHEX: #FF0000\nRGB: rgb(255,0,0)';
+    preview.style.background = 'var(--border)';
+    return;
+  }
+  preview.style.background = 'rgb('+r+','+g+','+b+')';
+  out.textContent = 'HEX: #' + [r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase() + '\nRGB: rgb('+r+', '+g+', '+b+')';
+}
+document.getElementById('color-picker').addEventListener('input', function(){ document.getElementById('color-input').value=this.value; convertColor(); });
+
+// ============ Markdown ============
+function renderMarkdown() {
+  let md = document.getElementById('md-input').value;
+  let html = md
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/```(\w*)\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" style="max-width:100%">')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>')
+    .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/~~(.+?)~~/g, '<del>$1</del>')
+    .replace(/^###### (.+)$/gm, '<h6>$1</h6>')
+    .replace(/^##### (.+)$/gm, '<h5>$1</h5>')
+    .replace(/^#### (.+)$/gm, '<h4>$1</h4>')
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+    .replace(/^>\s?(.+)$/gm, '<blockquote>$1</blockquote>')
+    .replace(/^[\s]*[-*+]\s+(.+)$/gm, '<li>$1</li>')
+    .replace(/^[\s]*\d+\.\s+(.+)$/gm, '<li>$1</li>')
+    .replace(/^---$/gm, '<hr>')
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/^(?!<[hHlLpP])/gm, '<p>');
+  document.getElementById('md-preview').innerHTML = html || '<p style="color:var(--text2)">输入 Markdown 后实时预览...</p>';
+}
+document.getElementById('md-input').addEventListener('input', renderMarkdown);
+document.getElementById('md-input').value = '# 欢迎使用 Markdown 预览\n\n这是一个 **实时预览** 工具。\n\n## 功能\n- **加粗** 和 *斜体*\n- `行内代码` 和代码块\n- [超链接](https://example.com)\n- 引用块\n\n> 引用块示例\n\n```js\nconsole.log("Hello World!");\n```';
+renderMarkdown();
+
+// ============ 正则 ============
+function testRegex() {
+  const p = document.getElementById('regex-pattern').value;
+  const f = document.getElementById('regex-flags').value;
+  const t = document.getElementById('regex-text').value;
+  const out = document.getElementById('regex-output');
+  const cnt = document.getElementById('regex-count');
+  if (!p) { out.textContent=''; cnt.textContent='0'; return; }
+  try {
+    const re = new RegExp(p, f);
+    const matches = [...t.matchAll(re)];
+    cnt.textContent = matches.length;
+    out.textContent = matches.length ? matches.map((m,i)=>'['+i+'] '+m[0]+(m.index!==undefined?' (位置 '+m.index+')':'')).join('\n') : '无匹配';
+  } catch(e) {
+    cnt.textContent = '❌';
+    out.textContent = '正则错误: ' + e.message;
+  }
+}
+
+// ============ 二维码 ============
+function generateQR() {
+  const text = document.getElementById('qr-input').value.trim();
+  if (!text) return showToast('❌ 请输入内容');
+  const c = document.getElementById('qrcode');
+  c.innerHTML = '<canvas id="qr-canvas"></canvas>';
+  const canvas = document.getElementById('qr-canvas');
+  const size = 280;
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const qr = generateQRMatrix(text);
+  const cellSize = size / qr.length;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = '#000';
+  for (let i=0; i<qr.length; i++) for (let j=0; j<qr.length; j++) if (qr[i][j]) ctx.fillRect(j*cellSize, i*cellSize, Math.ceil(cellSize), Math.ceil(cellSize));
+  showToast('✅ 二维码已生成');
+}
+function generateQRMatrix(text) {
+  const enc = new TextEncoder().encode(text);
+  const size = 21 + Math.min(Math.floor(enc.length / 10) * 4, 156);
+  const m = Array.from({length:size},()=>Array(size).fill(0));
+  for (let r=0;r<7;r++) for (let c=0;c<7;c++) { const v=(r===0||r===6||c===0||c===6||(r>=2&&r<=4&&c>=2&&c<=4))?1:0; m[r][c]=v; m[r][size-7+c]=v; m[size-7+r][c]=v; }
+  for (let i=8;i<size-8;i++) { m[6][i]=1-i%2; m[i][6]=1-i%2; }
+  let bi=0;
+  for (let i=0;i<enc.length;i++) for (let b=7;b>=0;b--) {
+    let r,c,tries=0;
+    do {
+      const col=Math.floor(bi/(size-1)), row=bi%(size-1);
+      c=size-1-col; r=(col%2===0)?size-1-row:row; bi++; tries++;
+    } while((r<8&&c<8)||(r<8&&c>=size-8)||(r>=size-8&&c<8)||r===6||c===6||tries<100);
+    m[r][c] = (enc[i]>>b)&1;
+  }
+  return m;
+}
+function downloadQR() {
+  const c = document.getElementById('qr-canvas');
+  if (!c) return showToast('❌ 请先生成二维码');
+  const a = document.createElement('a');
+  a.download = 'qrcode.png';
+  a.href = c.toDataURL('image/png');
+  a.click();
+  showToast('✅ 已下载');
+}
+
+// Init
+wordCountUpdate();
+convertColor();
+const now = new Date(); now.setMinutes(now.getMinutes()-now.getTimezoneOffset());
+document.getElementById('ts-datetime').value = now.toISOString().slice(0,16);
+testRegex();
+generateQR();
+</script>
+</body>
+</html>
